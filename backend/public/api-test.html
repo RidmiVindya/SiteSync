@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SiteSync API Test Page</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .section {
+            margin-bottom: 40px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        .section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        .endpoint {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+        }
+        .method {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-weight: bold;
+            margin-right: 10px;
+            font-size: 0.9em;
+        }
+        .get { background: #48bb78; color: white; }
+        .post { background: #4299e1; color: white; }
+        .patch { background: #ed8936; color: white; }
+        .delete { background: #f56565; color: white; }
+        .test-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+        .test-btn:hover {
+            background: #5568d3;
+        }
+        .response {
+            margin-top: 15px;
+            padding: 15px;
+            background: #1a202c;
+            color: #e2e8f0;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+            display: none;
+        }
+        .response.show {
+            display: block;
+        }
+        .input-group {
+            margin: 10px 0;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .input-group textarea {
+            min-height: 80px;
+            font-family: 'Courier New', monospace;
+        }
+        .info {
+            background: #e6fffa;
+            border-left: 4px solid #38b2ac;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            color: #234e52;
+        }
+        code {
+            background: #f1f1f1;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #e53e3e;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 SiteSync API Test Page</h1>
+        <p class="subtitle">Test your backend API endpoints directly from the browser</p>
+
+        <!-- Auth Section -->
+        <div class="section">
+            <h2>🔐 Authentication</h2>
+            
+            <div class="endpoint">
+                <span class="method post">POST</span> /auth/register
+            </div>
+            <div class="info">
+                Register a new user. Roles: OWNER, CONTRACTOR, WORKER
+            </div>
+            <div class="input-group">
+                <label>Name:</label>
+                <input type="text" id="reg-name" value="John Doe" placeholder="Name">
+            </div>
+            <div class="input-group">
+                <label>Email:</label>
+                <input type="email" id="reg-email" value="john@example.com" placeholder="Email">
+            </div>
+            <div class="input-group">
+                <label>Password:</label>
+                <input type="password" id="reg-password" value="password123" placeholder="Password">
+            </div>
+            <div class="input-group">
+                <label>Role:</label>
+                <select id="reg-role">
+                    <option value="OWNER">OWNER</option>
+                    <option value="CONTRACTOR" selected>CONTRACTOR</option>
+                    <option value="WORKER">WORKER</option>
+                </select>
+            </div>
+            <button class="test-btn" onclick="testRegister()">Test Register</button>
+            <div class="response" id="register-response"></div>
+
+            <div class="endpoint" style="margin-top: 30px;">
+                <span class="method post">POST</span> /auth/login
+            </div>
+            <div class="input-group">
+                <label>Email:</label>
+                <input type="email" id="login-email" value="john@example.com" placeholder="Email">
+            </div>
+            <div class="input-group">
+                <label>Password:</label>
+                <input type="password" id="login-password" value="password123" placeholder="Password">
+            </div>
+            <button class="test-btn" onclick="testLogin()">Test Login</button>
+            <div class="response" id="login-response"></div>
+
+            <div class="endpoint" style="margin-top: 30px;">
+                <span class="method post">POST</span> /auth/refresh
+            </div>
+            <div class="info">Refreshes access token using refresh token cookie</div>
+            <button class="test-btn" onclick="testRefresh()">Test Refresh</button>
+            <div class="response" id="refresh-response"></div>
+        </div>
+
+        <!-- Projects Section -->
+        <div class="section">
+            <h2>📁 Projects</h2>
+            
+            <div class="endpoint">
+                <span class="method get">GET</span> /projects
+            </div>
+            <div class="info">Get all projects (requires authentication)</div>
+            <button class="test-btn" onclick="testGetProjects()">Test Get Projects</button>
+            <div class="response" id="projects-response"></div>
+
+            <div class="endpoint" style="margin-top: 30px;">
+                <span class="method post">POST</span> /projects
+            </div>
+            <div class="info">Create a new project (CONTRACTOR only)</div>
+            <div class="input-group">
+                <label>Project Name:</label>
+                <input type="text" id="project-name" value="New Building Project" placeholder="Project Name">
+            </div>
+            <div class="input-group">
+                <label>Location:</label>
+                <input type="text" id="project-location" value="123 Main St, City" placeholder="Location">
+            </div>
+            <div class="input-group">
+                <label>Owner ID:</label>
+                <input type="text" id="project-owner-id" placeholder="Owner User ID (get from users)">
+            </div>
+            <button class="test-btn" onclick="testCreateProject()">Test Create Project</button>
+            <div class="response" id="create-project-response"></div>
+        </div>
+
+        <!-- Tasks Section -->
+        <div class="section">
+            <h2>✅ Tasks</h2>
+            
+            <div class="endpoint">
+                <span class="method get">GET</span> /projects/:projectId/tasks
+            </div>
+            <div class="input-group">
+                <label>Project ID:</label>
+                <input type="text" id="task-project-id" placeholder="Project ID">
+            </div>
+            <button class="test-btn" onclick="testGetTasks()">Test Get Tasks</button>
+            <div class="response" id="tasks-response"></div>
+
+            <div class="endpoint" style="margin-top: 30px;">
+                <span class="method post">POST</span> /projects/:projectId/tasks
+            </div>
+            <div class="input-group">
+                <label>Project ID:</label>
+                <input type="text" id="create-task-project-id" placeholder="Project ID">
+            </div>
+            <div class="input-group">
+                <label>Task Title:</label>
+                <input type="text" id="task-title" value="Install Electrical Wiring" placeholder="Task Title">
+            </div>
+            <div class="input-group">
+                <label>Trade:</label>
+                <select id="task-trade">
+                    <option value="electrician">Electrician</option>
+                    <option value="carpenter">Carpenter</option>
+                    <option value="plumber">Plumber</option>
+                    <option value="waterproofing">Waterproofing</option>
+                    <option value="mason">Mason</option>
+                    <option value="painter">Painter</option>
+                    <option value="general">General</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Description:</label>
+                <textarea id="task-description" placeholder="Task description">Install electrical wiring for the main building</textarea>
+            </div>
+            <button class="test-btn" onclick="testCreateTask()">Test Create Task</button>
+            <div class="response" id="create-task-response"></div>
+        </div>
+
+        <!-- Info Section -->
+        <div class="section">
+            <h2>ℹ️ How to Use</h2>
+            <div class="info">
+                <strong>1. First, register or login</strong> - This will set the authentication cookies<br>
+                <strong>2. Copy the Access Token</strong> - From the login/register response<br>
+                <strong>3. Use the token</strong> - All authenticated requests will use cookies automatically<br>
+                <strong>4. Test endpoints</strong> - Click the test buttons to make API calls<br><br>
+                <strong>Note:</strong> Make sure your backend is running on <code>http://localhost:3001</code>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3001';
+        let accessToken = '';
+
+        function showResponse(elementId, data, isError = false) {
+            const element = document.getElementById(elementId);
+            element.textContent = JSON.stringify(data, null, 2);
+            element.style.display = 'block';
+            element.style.color = isError ? '#fc8181' : '#e2e8f0';
+            element.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        async function makeRequest(url, options = {}) {
+            try {
+                const response = await fetch(`${API_URL}${url}`, {
+                    ...options,
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(accessToken && { 'Authorization': `Bearer ${accessToken}` }),
+                        ...options.headers,
+                    },
+                });
+                
+                const data = await response.json();
+                return { ok: response.ok, status: response.status, data };
+            } catch (error) {
+                return { ok: false, error: error.message };
+            }
+        }
+
+        async function testRegister() {
+            const data = {
+                name: document.getElementById('reg-name').value,
+                email: document.getElementById('reg-email').value,
+                password: document.getElementById('reg-password').value,
+                role: document.getElementById('reg-role').value,
+            };
+            
+            const result = await makeRequest('/auth/register', {
+                method: 'POST',
+                body: JSON.stringify(data),
+            });
+            
+            if (result.ok && result.data.accessToken) {
+                accessToken = result.data.accessToken;
+            }
+            
+            showResponse('register-response', result, !result.ok);
+        }
+
+        async function testLogin() {
+            const data = {
+                email: document.getElementById('login-email').value,
+                password: document.getElementById('login-password').value,
+            };
+            
+            const result = await makeRequest('/auth/login', {
+                method: 'POST',
+                body: JSON.stringify(data),
+            });
+            
+            if (result.ok && result.data.accessToken) {
+                accessToken = result.data.accessToken;
+            }
+            
+            showResponse('login-response', result, !result.ok);
+        }
+
+        async function testRefresh() {
+            const result = await makeRequest('/auth/refresh', {
+                method: 'POST',
+            });
+            
+            if (result.ok && result.data.accessToken) {
+                accessToken = result.data.accessToken;
+            }
+            
+            showResponse('refresh-response', result, !result.ok);
+        }
+
+        async function testGetProjects() {
+            const result = await makeRequest('/projects', {
+                method: 'GET',
+            });
+            
+            showResponse('projects-response', result, !result.ok);
+        }
+
+        async function testCreateProject() {
+            const data = {
+                name: document.getElementById('project-name').value,
+                location: document.getElementById('project-location').value,
+                ownerId: document.getElementById('project-owner-id').value,
+            };
+            
+            const result = await makeRequest('/projects', {
+                method: 'POST',
+                body: JSON.stringify(data),
+            });
+            
+            showResponse('create-project-response', result, !result.ok);
+        }
+
+        async function testGetTasks() {
+            const projectId = document.getElementById('task-project-id').value;
+            if (!projectId) {
+                alert('Please enter a Project ID');
+                return;
+            }
+            
+            const result = await makeRequest(`/projects/${projectId}/tasks`, {
+                method: 'GET',
+            });
+            
+            showResponse('tasks-response', result, !result.ok);
+        }
+
+        async function testCreateTask() {
+            const projectId = document.getElementById('create-task-project-id').value;
+            if (!projectId) {
+                alert('Please enter a Project ID');
+                return;
+            }
+            
+            const data = {
+                title: document.getElementById('task-title').value,
+                trade: document.getElementById('task-trade').value,
+                description: document.getElementById('task-description').value,
+            };
+            
+            const result = await makeRequest(`/projects/${projectId}/tasks`, {
+                method: 'POST',
+                body: JSON.stringify(data),
+            });
+            
+            showResponse('create-task-response', result, !result.ok);
+        }
+    </script>
+</body>
+</html>
